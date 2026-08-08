@@ -4,7 +4,7 @@ description: Evaluates code against Apple's App Store Review Guidelines. Use thi
 license: MIT
 metadata:
   author: safaiyeh
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # App Store Review Guidelines Checker
@@ -32,7 +32,7 @@ Read individual rule files for detailed explanations, checklists, and code examp
 | **2. Performance** | [rules/2-performance.md](rules/2-performance.md) | App completeness, metadata accuracy, hardware compatibility, software requirements |
 | **3. Business** | [rules/3-business.md](rules/3-business.md) | In-app purchase, subscriptions, cryptocurrencies, other business models |
 | **4. Design** | [rules/4-design.md](rules/4-design.md) | Copycats, minimum functionality, spam, extensions, Apple services, login |
-| **5. Legal** | [rules/5-legal.md](rules/5-legal.md) | Privacy, data collection, intellectual property, gambling, VPN, MDM |
+| **5. Legal** | [rules/5-legal.md](rules/5-legal.md) | Privacy, data collection, intellectual property, gambling, VPN, MDM, ratings/review prompts |
 
 ## Risk Levels by Category
 
@@ -44,6 +44,7 @@ Read individual rule files for detailed explanations, checklists, and code examp
 | HIGH | Performance | 2.x | Crashes, incomplete features, deprecated APIs |
 | MEDIUM | Design | 4.x | Copycat apps, minimum functionality issues |
 | MEDIUM | Legal | 5.x | IP violations, gambling without license |
+| HIGH | Ratings & Reviews | 5.6.3 | Review/rating prompts shown during onboarding (actively enforced since 2026) |
 
 ---
 
@@ -78,6 +79,14 @@ eval(downloadedCode); // REJECTION
 
 // 🔴 Major feature changes via CodePush/expo-updates
 // OTA updates for bug fixes only, not new features!
+```
+
+**Swift / React Native (2026 enforcement, Guideline 5.6.3):**
+```swift
+// 🔴 Review/rating prompt during onboarding — actively rejected as of 2026
+func onboardingStepThree() {
+    SKStoreReviewController.requestReview() // Move to a post-engagement moment
+}
 ```
 
 ### High-Risk Issues
@@ -174,6 +183,7 @@ console.log('debug'); // Remove or wrap in __DEV__
 - [ ] Gambling license if applicable
 - [ ] VPN uses NEVPNManager API
 - [ ] COPPA/GDPR compliance for kids
+- [ ] No review/rating prompt (`requestReview`) during onboarding — enforced since 2026 (Guideline 5.6.3)
 
 ---
 

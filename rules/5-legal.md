@@ -675,6 +675,59 @@ let manager = NEVPNManager.shared()
 
 ---
 
+## 5.6 App Store Customer Experience (Ratings & Review Prompts)
+
+**Updated August 2026:** Apple has begun actively enforcing Guideline 5.6.3 ("Manipulating any element of the App Store customer experience such as charts, search, reviews, or referrals to your app erodes customer trust and is not permitted") against apps that prompt for a rating/review during onboarding, before the user has done anything meaningful in the app. This is not a new guideline, but Apple's enforcement against onboarding-stage prompts is new as of 2026, and apps that previously passed with this pattern are now being rejected on resubmission.
+
+**What's banned:**
+- [ ] Calling `SKStoreReviewController.requestReview()` / `AppStore.requestReview()` (or the React Native/Expo equivalent) during account creation, first-launch tutorials, permission-priming screens, or any onboarding step
+- [ ] Prompting for a rating before the user has completed a core action, session, or workflow in the app
+- [ ] Any pattern designed to harvest 5-star ratings before users have formed a genuine opinion (e.g., gating onboarding progress behind a rating prompt)
+
+**What's required instead:**
+- [ ] Trigger review prompts only after meaningful engagement — a completed task, an achieved goal, a returned/repeat session
+- [ ] Follow Apple's Human Interface Guidelines: prompt at "natural and happy moments," not on a fixed screen in the onboarding flow
+- [ ] Respect the system-level throttle (`requestReview` may silently no-op if called too often — do not call it repeatedly hoping it "eventually" shows)
+- [ ] Never pair the prompt with an incentive (discounts, unlocks, credits) — see 5.6.3 broadly, this also covers incentivized ratings
+
+```swift
+// 🔴 REJECTED (as of 2026 enforcement): review prompt during onboarding
+func onboardingStepThree() {
+    showTutorial()
+    SKStoreReviewController.requestReview() // Apple will reject this
+    advanceToNextStep()
+}
+
+// ✅ Correct: prompt after a genuine "happy moment," gated by real usage
+func onCompletedThirdSuccessfulTask() {
+    if userHasCompletedMeaningfulActions() && !recentlyPrompted() {
+        AppStore.requestReview(in: scene)
+    }
+}
+```
+
+```typescript
+// 🔴 REJECTED: review prompt inside the onboarding flow
+import StoreReview from 'react-native-store-review';
+
+function OnboardingFinalScreen() {
+  useEffect(() => {
+    StoreReview.requestReview(); // Move this out of onboarding
+  }, []);
+}
+
+// ✅ Correct: prompt after engagement, e.g. via expo-store-review
+import * as StoreReview from 'expo-store-review';
+
+async function afterMeaningfulMilestone() {
+  if (await StoreReview.hasAction() && userHasEngagedMeaningfully()) {
+    await StoreReview.requestReview();
+  }
+}
+```
+
+---
+
 ## React Native Packages Reference
 
 | Guideline | Expo Package | Bare RN Package |

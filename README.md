@@ -4,41 +4,43 @@ An AI agent skill that exhaustively evaluates iOS, macOS, tvOS, watchOS, and vis
 
 **Supports:** Swift, Objective-C, **React Native**, and **Expo** apps
 
+## Credit
+
+This skill is a maintained fork of [**safaiyeh/app-store-review-skill**](https://github.com/safaiyeh/app-store-review-skill), created and originally authored by [**@safaiyeh**](https://github.com/safaiyeh). All credit for the original structure, research, and guideline coverage goes to them. This fork is republished under the same MIT license (see [LICENSE](LICENSE)) with an update layered on top — see below.
+
+## What's new in this fork (August 2026)
+
+Apple began actively enforcing **Guideline 5.6.3** against apps that show a rating/review prompt (`SKStoreReviewController.requestReview()` / `AppStore.requestReview()`) during onboarding, before the user has done anything meaningful in the app. This isn't a new guideline on paper, but it's a new enforcement pattern in 2026 — apps that previously shipped this pattern without issue are now being rejected on resubmission.
+
+This fork adds a new **[5.6 App Store Customer Experience (Ratings & Review Prompts)](rules/5-legal.md#56-app-store-customer-experience-ratings--review-prompts)** section covering:
+- What's now banned (review prompts in onboarding, permission-priming screens, gated progress)
+- What's required instead (prompting after a genuine "happy moment," per Apple's HIG)
+- Swift and React Native/Expo code patterns to flag
+
+It's also referenced in the main [SKILL.md](SKILL.md) risk table, quick-reference patterns, and pre-submission checklist.
+
+Sources: [RevenueCat — Move your rating prompt out of onboarding](https://www.revenuecat.com/blog/engineering/dont-prompt-ratings-during-onboarding/), [Apple App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/).
+
 ## Installation
 
-### Codex
-
-Add this repository as a Codex plugin marketplace:
+### Claude Code Plugin Marketplace / skills.sh
 
 ```bash
-codex plugin marketplace add safaiyeh/app-store-review-skill
+npx skills add timiabiola/app-store-review-skill
 ```
 
-Then open Codex, run `/plugins`, choose the App Store Review marketplace, and install the `app-store-review` plugin. Start a new thread and invoke the skill with `$app-store-review` or ask for an App Store compliance review.
+### Manual install
 
-Codex also discovers direct local skills from `~/.agents/skills`, but plugins are the recommended distribution path for reusable skills.
-
-### Claude Code Plugin Marketplace
-
-```bash
-/plugin marketplace add safaiyeh/app-store-review-skill
-/plugin install app-store-review@app-store-review
-```
-
-### skills.sh
-
-```bash
-npx skills add safaiyeh/app-store-review-skill
-```
+Clone or copy this repo's contents into your agent's skills directory (e.g. `~/.claude/skills/app-store-review/` for Claude Code, `~/.agents/skills/app-store-review/` for Codex).
 
 ## Setup
 
 ### Supported AI Agents
 
-This skill works with Codex and AI coding agents that support the skills.sh standard:
+This skill works with AI coding agents that support the skills.sh standard or Claude Code's Skill format:
 
-- [Codex](https://openai.com/codex/)
 - [Claude Code](https://claude.ai/code)
+- [Codex](https://openai.com/codex/)
 - [Cursor](https://cursor.sh)
 - [Windsurf](https://codeium.com/windsurf)
 - And other compatible agents
@@ -56,25 +58,14 @@ This skill works with Codex and AI coding agents that support the skills.sh stan
 "Review this app for App Store compliance"
 "Check if my IAP implementation follows Apple's guidelines"
 "Audit the privacy and data collection in this React Native app"
+"Does this app show a review prompt during onboarding?"
 "What App Store issues might block my submission?"
-```
-
-### Telemetry
-
-The skills CLI collects anonymous usage telemetry. To opt out:
-
-```bash
-SKILLS_NO_TELEMETRY=1 npx skills add safaiyeh/app-store-review-skill
 ```
 
 ## Structure
 
 ```
 app-store-review-skill/
-├── .agents/
-│   └── plugins/marketplace.json # Codex plugin marketplace
-├── .codex-plugin/
-│   └── plugin.json              # Codex plugin manifest
 ├── agents/
 │   └── openai.yaml             # Codex UI metadata
 ├── SKILL.md                    # Index with quick reference & checklist
@@ -83,7 +74,7 @@ app-store-review-skill/
     ├── 2-performance.md        # Section 2: Performance guidelines
     ├── 3-business.md           # Section 3: Business guidelines
     ├── 4-design.md             # Section 4: Design guidelines
-    └── 5-legal.md              # Section 5: Legal guidelines
+    └── 5-legal.md              # Section 5: Legal guidelines (incl. 5.6 ratings/review prompts)
 ```
 
 ## Coverage
@@ -128,6 +119,7 @@ This skill covers **ALL 5 major sections** with **EVERY guideline point**:
 - 5.3 Gaming, Gambling, Lotteries
 - 5.4 VPN Apps
 - 5.5 Mobile Device Management
+- **5.6 App Store Customer Experience — Ratings & Review Prompts** *(new, August 2026)*
 
 ## Features
 
@@ -153,6 +145,7 @@ Key packages covered:
 - `expo-secure-store` / `react-native-keychain`
 - `expo-apple-authentication` / `@invertase/react-native-apple-authentication`
 - `expo-local-authentication` / `react-native-biometrics`
+- `expo-store-review` / `react-native-store-review`
 
 ## What It Checks
 
@@ -169,6 +162,7 @@ Key packages covered:
 - IAP without restore purchases
 - UGC without moderation
 - Kids apps without parental gates
+- Review/rating prompt shown during onboarding *(enforced since 2026)*
 
 ### Medium-Risk Issues
 - Vague purpose strings
@@ -188,7 +182,8 @@ The skill activates when working on:
 - Health/medical apps
 - VPN/MDM apps
 - Gambling/lottery apps
+- Onboarding flow design (rating/review prompt placement)
 
 ## License
 
-MIT
+MIT — original work Copyright (c) 2026 safaiyeh. See [LICENSE](LICENSE).
